@@ -1,0 +1,93 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.name }} - Craftify{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <a href="{% url 'product_list' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Catalog
+    </a>
+
+    <div class="product-detail-grid">
+        <!-- Product Image -->
+        <div class="detail-image-panel">
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="detail-image">
+            <span class="detail-category-badge">{{ product.category.name }}</span>
+        </div>
+
+        <!-- Product Ordering Details -->
+        <div class="detail-info-panel">
+            <h1 class="detail-name">{{ product.name }}</h1>
+            
+            <div class="detail-price-box">
+                <span class="price-label">Price:</span>
+                <span class="detail-price">₹{{ product.price|floatformat:0 }}</span>
+            </div>
+
+            <hr class="divider">
+
+            <div class="detail-description">
+                <h3>Description</h3>
+                <p>{{ product.description }}</p>
+            </div>
+
+            <div class="detail-features">
+                <div class="feature-item">
+                    <i class="fa-solid fa-leaf"></i>
+                    <span>Eco-friendly materials</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa-solid fa-gift"></i>
+                    <span>Gift wrap available</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span>Secure packaging</span>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Add to Cart Form -->
+            <form action="{% url 'cart_add' product.id %}" method="post" class="add-to-cart-form">
+                {% csrf_token %}
+                <div class="quantity-selector-container">
+                    <label for="quantity" class="qty-label">Quantity:</label>
+                    <div class="qty-controls">
+                        <button type="button" class="qty-btn" onclick="decreaseQty()">-</button>
+                        <input type="number" name="quantity" id="quantity" value="1" min="1" max="10" readonly class="qty-input">
+                        <button type="button" class="qty-btn" onclick="increaseQty()">+</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons-group">
+                    <button type="submit" name="buy_now" value="False" class="btn btn-outline btn-lg btn-add-cart">
+                        <i class="fa-solid fa-cart-shopping"></i> Add to Cart
+                    </button>
+                    <button type="submit" name="buy_now" value="True" class="btn btn-primary btn-lg btn-buy-now">
+                        <i class="fa-solid fa-bolt"></i> Buy Now
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function decreaseQty() {
+        var input = document.getElementById('quantity');
+        var value = parseInt(input.value, 10);
+        if (value > 1) {
+            input.value = value - 1;
+        }
+    }
+
+    function increaseQty() {
+        var input = document.getElementById('quantity');
+        var value = parseInt(input.value, 10);
+        if (value < 10) {
+            input.value = value + 1;
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Order Confirmed! - Craftify{% endblock %}
+
+{% block content %}
+<div class="success-container">
+    <div class="success-card">
+        <!-- Success Icon Animation Wrapper -->
+        <div class="success-icon-wrapper">
+            <div class="success-circle">
+                <i class="fa-solid fa-check checkmark"></i>
+            </div>
+        </div>
+
+        <h1 class="success-title">Thank You For Your Order!</h1>
+        <p class="success-subtitle">Your order has been successfully placed. A confirmation email will be sent shortly.</p>
+        
+        <div class="order-details-card">
+            <h3>Order Details</h3>
+            <div class="order-meta-grid">
+                <div class="meta-item">
+                    <span class="meta-label">Order Reference:</span>
+                    <span class="meta-value">#CRFT-00{{ order.id }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Date:</span>
+                    <span class="meta-value">{{ order.created_at|date:"F j, Y, g:i a" }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Payment Method:</span>
+                    <span class="meta-value">{{ order.payment_method }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Payment Status:</span>
+                    {% if order.payment_method == 'Cash on Delivery' %}
+                        <span class="meta-value status-pending" style="color: #D97706;"><i class="fa-regular fa-clock"></i> Pending (COD)</span>
+                    {% else %}
+                        <span class="meta-value status-paid" style="color: var(--success-color);"><i class="fa-solid fa-circle-check"></i> Paid</span>
+                    {% endif %}
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Total Amount:</span>
+                    <span class="meta-value font-highlight">₹{{ order.total_price|floatformat:0 }}</span>
+                </div>
+            </div>
+
+            <hr class="card-divider">
+
+            <div class="delivery-address-box">
+                <h4>Shipping Address</h4>
+                <p><strong>{{ order.first_name }} {{ order.last_name }}</strong></p>
+                <p>{{ order.address }}</p>
+                <p>{{ order.city }}, {{ order.zip_code }}</p>
+            </div>
+
+            <hr class="card-divider">
+
+            <div class="ordered-items-summary">
+                <h4>Items Ordered</h4>
+                <ul class="ordered-items-list">
+                    {% for item in order.items.all %}
+                        <li>
+                            <span class="item-name">{{ item.product.name }} <span class="item-qty">&times; {{ item.quantity }}</span></span>
+                            <span class="item-total">₹{{ item.get_cost|floatformat:0 }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

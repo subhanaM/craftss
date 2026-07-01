@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Craftify - Handcrafted & Artisanal Shop{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Navbar -->
+    <header class="navbar-header">
+        <div class="nav-container">
+            <a href="{% url 'product_list' %}" class="logo">
+                <i class="fa-solid fa-compass-drafting logo-icon"></i>
+                <span>Craftify</span>
+            </a>
+            
+            <nav class="nav-menu">
+                <a href="{% url 'product_list' %}" class="nav-link">Shop</a>
+                <a href="{% url 'product_list' %}#bestsellers" class="nav-link">Bestsellers</a>
+                <a href="{% url 'product_list' %}#about" class="nav-link">About</a>
+                <a href="{% url 'product_list' %}#contact" class="nav-link">Contact</a>
+                <a href="{% url 'cart_detail' %}" class="nav-link cart-link">
+                    <i class="fa-solid fa-shopping-bag"></i>
+                    <span class="cart-text">Cart</span>
+                    {% if cart %}
+                        <span class="cart-badge">{{ cart|length }}</span>
+                    {% endif %}
+                </a>
+                
+                <span class="nav-divider"></span>
+                
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <span class="welcome-msg"><i class="fa-regular fa-user"></i> Hello, {{ user.username }}</span>
+                        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">Logout</a>
+                    </div>
+                {% else %}
+                    <div class="auth-links">
+                        <a href="{% url 'login' %}" class="nav-link">Login</a>
+                        <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Sign Up</a>
+                    </div>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- Message Alerts -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    <span class="alert-text">{{ message }}</span>
+                    <button class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-info">
+                <h3>Craftify</h3>
+                <p>Bringing artisanal craftsmanship and elegant curated gifts to your doorstep. Handmade with passion, shipped with care.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Explore</h4>
+                <ul>
+                    <li><a href="{% url 'product_list' %}">All Products</a></li>
+                    <li><a href="{% url 'cart_detail' %}">View Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-social">
+                <h4>Follow Us</h4>
+                <div class="social-icons">
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-pinterest"></i></a>
+                    <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} Craftify. All rights reserved. Made with love and precision.</p>
+        </div>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

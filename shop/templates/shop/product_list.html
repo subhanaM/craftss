@@ -1,0 +1,366 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Shop Handcrafted Masterpieces - Craftify{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-content animate-fade-in">
+        <span class="hero-subtitle">Premium Handmade Collections</span>
+        <h1 class="hero-title">Crafted with Heart, Designed for Life</h1>
+        <p class="hero-description">Discover unique resin clocks, customized hampers, beautiful bouquets, and gorgeous personalized gifts made by local artisans.</p>
+        <a href="#shop-products" class="btn btn-primary btn-lg">Explore Collection</a>
+    </div>
+</section>
+
+{% if not category and bestsellers %}
+<!-- Bestsellers Section -->
+<section id="bestsellers" class="bestsellers-section" style="margin-bottom: 4.5rem;">
+    <div class="section-header">
+        <h2 class="section-title">Our Bestsellers</h2>
+        <p class="section-subtitle">Most-loved handcrafted creations by our customers</p>
+    </div>
+    <div class="products-grid">
+        {% for product in bestsellers %}
+            <div class="product-card">
+                <div class="product-image-container">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                    <span class="product-category-tag">{{ product.category.name }}</span>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">
+                        <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                    </h3>
+                    <p class="product-desc">{{ product.description|truncatewords:12 }}</p>
+                    <div class="product-footer">
+                        <span class="product-price">₹{{ product.price|floatformat:0 }}</span>
+                        <div class="product-actions">
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline btn-icon" title="View Details">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <form action="{% url 'cart_add' product.id %}" method="post" class="quick-add-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-primary btn-icon" title="Add to Cart">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if not category and resin_clocks %}
+<!-- Resin Clocks Showcase Section -->
+<section id="resin-clocks-showcase" class="resin-clocks-section">
+    <div class="resin-showcase-container">
+        <div class="resin-intro-card animate-fade-in">
+            <span class="resin-tag">Signature Collection</span>
+            <h2 class="resin-title">Timeless Resin Art Clocks</h2>
+            <p class="resin-desc">Elevate your living space with our handcrafted, premium geode and ocean-themed wall clocks. Combining crystal-clear epoxy resin, natural wood, dried botanicals, and high-shine metallic leaf pigments, each piece is a unique statement of functional art.</p>
+            <div class="resin-features-list">
+                <div class="resin-feat-item">
+                    <i class="fa-solid fa-hourglass-start"></i>
+                    <div>
+                        <h4>Silent Quartz Movement</h4>
+                        <p>No ticking sound. Silent sweep motor for pure tranquility.</p>
+                    </div>
+                </div>
+                <div class="resin-feat-item">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <div>
+                        <h4>100% Unique Design</h4>
+                        <p>No two resin pours are ever identical. Own a true original.</p>
+                    </div>
+                </div>
+                <div class="resin-feat-item">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                        <h4>Premium Eco Resin</h4>
+                        <p>Food-safe, UV-resistant resin that won't yellow over time.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'product_list_by_category' 'resin-clock' %}#shop-products" class="btn btn-outline-white-resin">Browse All Clocks</a>
+        </div>
+        
+        <div class="resin-products-showcase">
+            {% for product in resin_clocks %}
+                <div class="resin-clock-card">
+                    <div class="resin-clock-img-wrapper">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="resin-clock-img" loading="lazy">
+                        <span class="resin-price-tag">₹{{ product.price|floatformat:0 }}</span>
+                    </div>
+                    <div class="resin-clock-info">
+                        <h3 class="resin-clock-name">
+                            <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                        </h3>
+                        <p class="resin-clock-text">{{ product.description|truncatewords:10 }}</p>
+                        
+                        <form action="{% url 'cart_add' product.id %}" method="post" class="resin-clock-action-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <div class="resin-action-buttons">
+                                <button type="submit" name="buy_now" value="False" class="btn btn-outline-resin" title="Add to Cart">
+                                    <i class="fa-solid fa-cart-plus"></i> Add
+                                </button>
+                                <button type="submit" name="buy_now" value="True" class="btn btn-primary-resin" title="Buy Now">
+                                    <i class="fa-solid fa-bolt"></i> Buy Now
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if not category and gift_hampers %}
+<!-- Gift Hampers Showcase Section -->
+<section id="gift-hampers-showcase" class="hampers-section">
+    <div class="hampers-showcase-container">
+        <div class="hampers-intro-card animate-fade-in">
+            <span class="hampers-tag">Artisanal Gifting</span>
+            <h2 class="hampers-title">Curated Gift Hampers</h2>
+            <p class="hampers-desc">Celebrate special milestones with our beautifully packaged gift hampers. Handcrafted with reusable wooden crates, wrapped in elegant tulle, and adorned with natural dried flowers, each hamper is a cohesive collection of organic spa treats, gourmet coffee, hand-painted initial mugs, and fine artisan chocolates.</p>
+            <div class="hampers-features-list">
+                <div class="hampers-feat-item">
+                    <i class="fa-solid fa-gift"></i>
+                    <div>
+                        <h4>Exquisite Tulle Wrapping</h4>
+                        <p>Beautifully wrapped in soft pastel tulle and tied with premium satin ribbons.</p>
+                    </div>
+                </div>
+                <div class="hampers-feat-item">
+                    <i class="fa-solid fa-heart"></i>
+                    <div>
+                        <h4>Hand-written Notes</h4>
+                        <p>Includes a custom calligraphy card with your personal wishes.</p>
+                    </div>
+                </div>
+                <div class="hampers-feat-item">
+                    <i class="fa-solid fa-seedling"></i>
+                    <div>
+                        <h4>Eco-friendly Crates</h4>
+                        <p>Reusable pine wood crates that are both sustainable and charming.</p>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'product_list_by_category' 'gift-hampers' %}#shop-products" class="btn btn-outline-hampers">Browse All Hampers</a>
+        </div>
+        
+        <div class="hampers-products-showcase">
+            {% for product in gift_hampers %}
+                <div class="hamper-card">
+                    <div class="hamper-img-wrapper">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="hamper-img" loading="lazy">
+                        <span class="hamper-price-tag">₹{{ product.price|floatformat:0 }}</span>
+                    </div>
+                    <div class="hamper-info">
+                        <h3 class="hamper-name">
+                            <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                        </h3>
+                        <p class="hamper-text">{{ product.description|truncatewords:10 }}</p>
+                        
+                        <form action="{% url 'cart_add' product.id %}" method="post" class="hamper-action-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <div class="hamper-action-buttons">
+                                <button type="submit" name="buy_now" value="False" class="btn btn-outline-hamper-btn" title="Add to Cart">
+                                    <i class="fa-solid fa-cart-plus"></i> Add
+                                </button>
+                                <button type="submit" name="buy_now" value="True" class="btn btn-primary-hamper-btn" title="Buy Now">
+                                    <i class="fa-solid fa-bolt"></i> Buy Now
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Shop Section -->
+<section id="shop-products" class="shop-section">
+    <div class="section-header">
+        <h2 class="section-title">Our Collections</h2>
+        <p class="section-subtitle">Filter by category to explore our artisanal creations</p>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="category-filters">
+        <a href="{% url 'product_list' %}#shop-products" class="filter-pill {% if not category %}active{% endif %}">
+            All Crafts
+        </a>
+        {% for cat in categories %}
+            <a href="{% url 'product_list_by_category' cat.slug %}#shop-products" class="filter-pill {% if category.id == cat.id %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Products Grid -->
+    {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                        <span class="product-category-tag">{{ product.category.name }}</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">
+                            <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                        </h3>
+                        <p class="product-desc">{{ product.description|truncatewords:12 }}</p>
+                        <div class="product-footer">
+                            <span class="product-price">₹{{ product.price|floatformat:0 }}</span>
+                            <div class="product-actions">
+                                <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline btn-icon" title="View Details">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+                                <form action="{% url 'cart_add' product.id %}" method="post" class="quick-add-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-primary btn-icon" title="Add to Cart">
+                                        <i class="fa-solid fa-cart-plus"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-products">
+            <i class="fa-solid fa-box-open empty-icon"></i>
+            <h3>No products found</h3>
+            <p>We are currently restocking this category. Please check back soon!</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary">Browse All Products</a>
+        </div>
+    {% endif %}
+</section>
+
+<!-- About Section -->
+<section id="about" class="about-section">
+    <div class="about-grid">
+        <div class="about-image-panel">
+            <img src="https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=800&auto=format&fit=crop&q=80" alt="About Craftify" class="about-image">
+        </div>
+        <div class="about-content-panel">
+            <span class="hero-subtitle">Our Story</span>
+            <h2 class="about-title">Handmade With Passion</h2>
+            <p>At Craftify, we believe that every home deserves a touch of unique artistry. We collaborate with local independent artisans to bring you beautiful, sustainably sourced, and meticulously detailed home accents and gift hampers.</p>
+            <p>From custom epoxy resin clocks to curated chocolate hampers and personalized photo frames, each piece is individually crafted. When you buy from Craftify, you support independent craftsmanship and get a product made with love, care, and attention to detail.</p>
+            <div class="about-values">
+                <div class="value-item">
+                    <i class="fa-solid fa-gem"></i>
+                    <span>Premium Quality</span>
+                </div>
+                <div class="value-item">
+                    <i class="fa-solid fa-recycle"></i>
+                    <span>Sustainable Materials</span>
+                </div>
+                <div class="value-item">
+                    <i class="fa-solid fa-hands-holding"></i>
+                    <span>Artisanal Heritage</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="contact-section">
+    <div class="section-header">
+        <h2 class="section-title">Get In Touch</h2>
+        <p class="section-subtitle">Have questions about custom orders? Contact us today!</p>
+    </div>
+    <div class="contact-grid">
+        <!-- Contact Details -->
+        <div class="contact-details-panel">
+            <h3>Contact Information</h3>
+            <p class="contact-desc">Drop us a line or visit our creative studio. We are always happy to hear from you!</p>
+            <div class="contact-info-list">
+                <div class="info-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div>
+                        <h4>Studio Location</h4>
+                        <p>123 Creative Studio Lane, Art District, New Delhi, India</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <div>
+                        <h4>Email Address</h4>
+                        <p>support@craftify.in</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <div>
+                        <h4>Phone Number</h4>
+                        <p>+91 98765 43210</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Contact Form -->
+        <div class="contact-form-panel">
+            <form action="#" method="post" class="contact-form" onsubmit="handleContactSubmit(event)">
+                <div class="form-group">
+                    <label for="contact_name">Your Name</label>
+                    <input type="text" id="contact_name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="contact_email">Email Address</label>
+                    <input type="email" id="contact_email" required placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="contact_message">Your Message</label>
+                    <textarea id="contact_message" rows="4" required placeholder="Hi, I would like to order a customized resin clock..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Send Message</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+    function handleContactSubmit(event) {
+        event.preventDefault();
+        
+        let messagesContainer = document.querySelector('.messages-container');
+        if (!messagesContainer) {
+            messagesContainer = document.createElement('div');
+            messagesContainer.className = 'messages-container';
+            const navbar = document.querySelector('.navbar-header');
+            if (navbar) {
+                navbar.parentNode.insertBefore(messagesContainer, navbar.nextSibling);
+            } else {
+                document.body.insertBefore(messagesContainer, document.body.firstChild);
+            }
+        }
+        
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success';
+        alertDiv.innerHTML = `
+            <span class="alert-text"><i class="fa-solid fa-circle-check"></i> Thank you! Your message has been received. We will get back to you shortly.</span>
+            <button class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+        `;
+        messagesContainer.appendChild(alertDiv);
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        event.target.reset();
+    }
+</script>
+{% endblock %}

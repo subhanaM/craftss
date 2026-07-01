@@ -1,0 +1,110 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Your Shopping Cart - Craftify{% endblock %}
+
+{% block content %}
+<div class="cart-container">
+    <h1 class="cart-title">Your Cart</h1>
+
+    {% if cart %}
+        <div class="cart-layout">
+            <!-- Cart Items List -->
+            <div class="cart-items-panel">
+                {% for item in cart %}
+                    {% with product=item.product %}
+                        <div class="cart-item-row">
+                            <div class="cart-item-image-col">
+                                <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                            </div>
+                            
+                            <div class="cart-item-details-col">
+                                <span class="cart-item-category">{{ product.category.name }}</span>
+                                <h3 class="cart-item-name">
+                                    <a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>
+                                </h3>
+                                <div class="cart-item-price-unit">₹{{ item.price|floatformat:0 }} each</div>
+                            </div>
+                            
+                            <div class="cart-item-qty-col">
+                                <form action="{% url 'cart_add' product.id %}" method="post" class="cart-qty-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="override" value="True">
+                                    <div class="qty-select-wrapper">
+                                        <select name="quantity" onchange="this.form.submit()" class="qty-select">
+                                            {% for i in "123456789"|make_list %}
+                                                <option value="{{ forloop.counter }}" {% if item.quantity == forloop.counter %}selected{% endif %}>
+                                                    {{ forloop.counter }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div class="cart-item-total-col">
+                                <span class="cart-item-subtotal">₹{{ item.total_price|floatformat:0 }}</span>
+                            </div>
+                            
+                            <div class="cart-item-remove-col">
+                                <form action="{% url 'cart_remove' product.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-remove" title="Remove Item">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+
+            <!-- Cart Summary Panel -->
+            <div class="cart-summary-panel">
+                <div class="summary-card">
+                    <h3>Order Summary</h3>
+                    
+                    <div class="summary-row">
+                        <span>Items Count</span>
+                        <span>{{ cart|length }}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹{{ cart.get_total_price|floatformat:0 }}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span class="free-shipping">FREE</span>
+                    </div>
+                    
+                    <hr class="summary-divider">
+                    
+                    <div class="summary-row total-row">
+                        <span>Total</span>
+                        <span>₹{{ cart.get_total_price|floatformat:0 }}</span>
+                    </div>
+
+                    <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg btn-block btn-checkout">
+                        Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    
+                    <div class="secure-checkout-badge">
+                        <i class="fa-solid fa-shield-halved"></i> SSL Secured & Encrypted Checkout
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty Cart State -->
+        <div class="empty-cart-state">
+            <div class="empty-cart-icon-wrapper">
+                <i class="fa-solid fa-shopping-basket"></i>
+            </div>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added any of our beautiful handcrafted items to your cart yet.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary">Start Shopping</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

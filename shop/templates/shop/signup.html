@@ -1,0 +1,61 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Create an Account - Craftify{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fa-solid fa-user-plus auth-icon"></i>
+            <h2>Create Account</h2>
+            <p>Join Craftss today to save orders and secure quick checkouts.</p>
+        </div>
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p class="error-text">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <span class="field-help-text">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                    {% if field.errors %}
+                        <div class="field-errors">
+                            {% for error in field.errors %}
+                                <span class="error-text">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block btn-auth">
+                Register & Sign In
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">Log In Here</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add styling classes to standard Django form widgets automatically
+    document.querySelectorAll('.auth-form input').forEach(input => {
+        if(input.type !== 'checkbox') {
+            input.classList.add('form-control');
+        }
+    });
+</script>
+{% endblock %}

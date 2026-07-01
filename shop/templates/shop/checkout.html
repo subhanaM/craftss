@@ -1,0 +1,262 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Checkout - Craftify{% endblock %}
+
+{% block content %}
+<div class="checkout-container">
+    <h1 class="checkout-title">Checkout</h1>
+    
+    <div class="checkout-layout">
+        <!-- Billing & Shipping Form -->
+        <div class="checkout-form-panel">
+            <form action="{% url 'checkout' %}" method="post" class="checkout-form">
+                {% csrf_token %}
+                
+                <!-- Shipping Info -->
+                <div class="form-section">
+                    <h2 class="form-section-title"><i class="fa-solid fa-truck"></i> Shipping Information</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name">First Name *</label>
+                            <input type="text" name="first_name" id="first_name" required placeholder="John">
+                        </div>
+                        <div class="form-group">
+                            <label for="last_name">Last Name *</label>
+                            <input type="text" name="last_name" id="last_name" required placeholder="Doe">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" name="email" id="email" required placeholder="john.doe@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Delivery Address *</label>
+                        <input type="text" name="address" id="address" required placeholder="123 Creative Studio Lane">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" name="city" id="city" required placeholder="Handmade City">
+                        </div>
+                        <div class="form-group">
+                            <label for="zip_code">Zip Code *</label>
+                            <input type="text" name="zip_code" id="zip_code" required placeholder="12345">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method Selector -->
+                <div class="form-section">
+                    <h2 class="form-section-title"><i class="fa-solid fa-wallet"></i> Payment Method</h2>
+                    <div class="payment-tabs">
+                        <label class="payment-tab active">
+                            <input type="radio" name="payment_method" value="Credit Card" checked onclick="switchPayment('Credit Card')">
+                            <i class="fa-solid fa-credit-card"></i>
+                            <span>Card</span>
+                        </label>
+                        <label class="payment-tab">
+                            <input type="radio" name="payment_method" value="UPI" onclick="switchPayment('UPI')">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <span>UPI</span>
+                        </label>
+                        <label class="payment-tab">
+                            <input type="radio" name="payment_method" value="Cash on Delivery" onclick="switchPayment('Cash on Delivery')">
+                            <i class="fa-solid fa-truck-ramp-box"></i>
+                            <span>COD</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Simulated Payment Info Details -->
+                <div class="form-section payment-details-section">
+                    <p class="demo-payment-warning" style="background-color: var(--success-bg); color: var(--success-color); border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <i class="fa-solid fa-shield-halved"></i> 256-bit SSL Secure Encrypted Payment Gateway
+                    </p>
+                    
+                    <!-- Card Panel -->
+                    <div id="card-payment-panel" class="payment-panel">
+                        <div class="form-group">
+                            <label for="card_name">Name on Card *</label>
+                            <input type="text" id="card_name" name="card_name" required placeholder="John Doe">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="card_number">Card Number *</label>
+                            <div class="card-input-wrapper">
+                                <input type="text" id="card_number" name="card_number" required placeholder="4111 2222 3333 4444" maxlength="19" pattern="\d{4}\s?\d{4}\s?\d{4}\s?\d{4}">
+                                <i class="fa-brands fa-cc-visa card-type-icon"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="card_expiry">Expiry Date *</label>
+                                <input type="text" id="card_expiry" name="card_expiry" required placeholder="MM/YY" maxlength="5" pattern="(0[1-9]|1[0-2])\/[0-9]{2}">
+                            </div>
+                            <div class="form-group">
+                                <label for="card_cvv">CVV *</label>
+                                <input type="password" id="card_cvv" name="card_cvv" required placeholder="***" maxlength="4" pattern="[0-9]{3,4}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- UPI Panel -->
+                    <div id="upi-payment-panel" class="payment-panel" style="display: none;">
+                        <div class="form-group">
+                            <label for="upi_id">UPI ID *</label>
+                            <input type="text" id="upi_id" name="upi_id" placeholder="john@okaxis" pattern="[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}">
+                            <span class="field-help-text">Enter your virtual payment address (VPA) e.g., username@upi</span>
+                        </div>
+                        <div class="qr-mock-container">
+                            <div class="qr-box">
+                                <i class="fa-solid fa-qrcode qr-icon"></i>
+                                <span class="qr-scan-label">Scan to Pay</span>
+                            </div>
+                            <div class="qr-instructions">
+                                <p><strong>Scan QR Code</strong></p>
+                                <p class="text-muted">Use any UPI app (BHIM, Google Pay, PhonePe, Paytm) to scan this QR code and authorize the payment securely.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- COD Panel -->
+                    <div id="cod-payment-panel" class="payment-panel" style="display: none;">
+                        <div class="cod-box">
+                            <div class="cod-icon-circle">
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
+                            </div>
+                            <div class="cod-text">
+                                <p><strong>Cash on Delivery (COD) Selected</strong></p>
+                                <p class="text-muted">No immediate online payment is required. You can pay our delivery agent in cash or UPI when your artisanal items are delivered to your shipping address.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" id="btn-pay-submit" class="btn btn-primary btn-lg btn-block btn-pay">
+                    <i class="fa-solid fa-lock"></i> Authorize & Pay ₹{{ cart.get_total_price|floatformat:0 }}
+                </button>
+            </form>
+        </div>
+        
+        <!-- Cart Summary Sticky View -->
+        <div class="checkout-summary-panel">
+            <div class="summary-card sticky-card">
+                <h3>Your Order</h3>
+                
+                <div class="checkout-items-list">
+                    {% for item in cart %}
+                        <div class="checkout-item-preview">
+                            <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                            <div class="checkout-item-details">
+                                <h4>{{ item.product.name }}</h4>
+                                <span class="qty-and-price">Qty: {{ item.quantity }} &times; ₹{{ item.price|floatformat:0 }}</span>
+                            </div>
+                            <span class="checkout-item-subtotal">₹{{ item.total_price|floatformat:0 }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <hr class="summary-divider">
+                
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ cart.get_total_price|floatformat:0 }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span class="free-shipping">FREE</span>
+                </div>
+                
+                <hr class="summary-divider">
+                
+                <div class="summary-row total-row">
+                    <span>Total Amount</span>
+                    <span>₹{{ cart.get_total_price|floatformat:0 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchPayment(method) {
+        // Toggle active class on tab labels
+        document.querySelectorAll('.payment-tab').forEach(tab => {
+            const input = tab.querySelector('input');
+            if (input.value === method) {
+                tab.classList.add('active');
+                input.checked = true;
+            } else {
+                tab.classList.remove('active');
+            }
+        });
+        
+        // Hide all panels
+        document.querySelectorAll('.payment-panel').forEach(panel => {
+            panel.style.display = 'none';
+        });
+        
+        // Remove required attribute from fields in all panels
+        document.querySelectorAll('.payment-panel input').forEach(input => {
+            input.removeAttribute('required');
+        });
+        
+        // Update Submit button text and show selected panel
+        const payBtn = document.getElementById('btn-pay-submit');
+        if (method === 'Credit Card') {
+            document.getElementById('card-payment-panel').style.display = 'block';
+            document.getElementById('card_name').setAttribute('required', '');
+            document.getElementById('card_number').setAttribute('required', '');
+            document.getElementById('card_expiry').setAttribute('required', '');
+            document.getElementById('card_cvv').setAttribute('required', '');
+            payBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Authorize & Pay ₹{{ cart.get_total_price }}';
+        } else if (method === 'UPI') {
+            document.getElementById('upi-payment-panel').style.display = 'block';
+            document.getElementById('upi_id').setAttribute('required', '');
+            payBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Verify UPI & Pay ₹{{ cart.get_total_price }}';
+        } else if (method === 'Cash on Delivery') {
+            document.getElementById('cod-payment-panel').style.display = 'block';
+            payBtn.innerHTML = '<i class="fa-solid fa-truck"></i> Confirm COD Order';
+        }
+    }
+
+    // Format card number with spaces automatically
+    const cardInput = document.getElementById('card_number');
+    if (cardInput) {
+        cardInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let matches = value.match(/\d{4,16}/g);
+            let match = matches && matches[0] || '';
+            let parts = [];
+
+            for (let i=0, len=match.length; i<len; i+=4) {
+                parts.push(match.substring(i, i+4));
+            }
+
+            if (parts.length > 0) {
+                e.target.value = parts.join(' ');
+            } else {
+                e.target.value = value;
+            }
+        });
+    }
+
+    // Format expiry date with slash automatically
+    const expiryInput = document.getElementById('card_expiry');
+    if (expiryInput) {
+        expiryInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 2) {
+                e.target.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            } else {
+                e.target.value = value;
+            }
+        });
+    }
+</script>
+{% endblock %}
